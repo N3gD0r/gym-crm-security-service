@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: crm-security
+  mvc:
+    apiversion:
+      use:
+        path-segment: 1
