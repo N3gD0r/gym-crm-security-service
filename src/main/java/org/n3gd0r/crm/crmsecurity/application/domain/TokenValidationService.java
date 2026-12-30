@@ -1,9 +1,9 @@
 package org.n3gd0r.crm.crmsecurity.application.domain;
 
 import lombok.RequiredArgsConstructor;
+import org.n3gd0r.crm.crmcontracts.infrastructure.config.JwtProperties;
 import org.n3gd0r.crm.crmsecurity.application.domain.model.ValidatedToken;
 import org.n3gd0r.crm.crmsecurity.application.ports.in.usecase.TokenValidationUseCase;
-import org.n3gd0r.crm.crmsecurity.infrastructure.config.JwtProperties;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
@@ -31,7 +31,7 @@ public class TokenValidationService implements TokenValidationUseCase {
         if (jwt.getId() != null && blacklist.isRevoked(jwt.getId())) {
             return ValidatedToken.invalid("token has been revoked");
         }
-        String role = jwt.hasClaim(jwtProperties.role()) ? String.valueOf(jwt.getClaim(jwtProperties.role())) : null;
+        String role = jwt.getClaim(jwtProperties.role());
         return ValidatedToken.ok(jwt.getSubject(), role, jwt.getExpiresAt());
     }
 

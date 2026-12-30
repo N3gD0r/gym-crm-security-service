@@ -2,7 +2,8 @@ package org.n3gd0r.crm.crmsecurity.infrastructure.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import lombok.extern.slf4j.Slf4j;
-import org.n3gd0r.crm.crmsecurity.adapters.out.message.MessageProperties;
+import org.n3gd0r.crm.crmcontracts.infrastructure.config.CorsProperties;
+import org.n3gd0r.crm.crmcontracts.infrastructure.config.JwtProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,7 +33,7 @@ import java.util.List;
 @Slf4j
 @Configuration
 @EnableWebSecurity
-@EnableConfigurationProperties({CorsProperties.class, JwtProperties.class, MessageProperties.class})
+@EnableConfigurationProperties({CorsProperties.class, JwtProperties.class})
 public class SecurityConfig {
     @Bean
     Clock clock() {

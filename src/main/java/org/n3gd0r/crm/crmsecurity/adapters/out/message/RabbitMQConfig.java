@@ -4,43 +4,50 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.core.*;
 import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @RequiredArgsConstructor
-@EnableConfigurationProperties({MessageProperties.class})
 public class RabbitMQConfig {
-    private final MessageProperties messageProperties;
-
     @Bean
     MessageConverter jsonMessageConverter() {
         return new JacksonJsonMessageConverter();
     }
 
     @Bean
-    TopicExchange eventsExchange() {
-        return ExchangeBuilder.topicExchange(messageProperties.events()).durable(true).build();
+    TopicExchange eventsExchange(@Value("${gym.crm.messaging.exchanges.events}") String eventsExchange) {
+        return ExchangeBuilder.topicExchange(eventsExchange).durable(true).build();
     }
 
     @Bean
-    TopicExchange eventsDlx() {
-        return ExchangeBuilder.topicExchange(messageProperties.eventsDlx()).durable(true).build();
+    TopicExchange eventsDlxExchange(@Value("${gym.crm.messaging.exchanges.events-dlx}") String eventsDlxExchange) {
+        return ExchangeBuilder.topicExchange(eventsDlxExchange).durable(true).build();
     }
 
     @Bean
-    TopicExchange requestsExchange() {
-        return ExchangeBuilder.topicExchange(messageProperties.exchange()).durable(true).build();
+    TopicExchange requestsExchange(@Value("${gym.crm.messaging.exchanges.security}") String securityExchange) {
+        return ExchangeBuilder.topicExchange(securityExchange).durable(true).build();
     }
 
     @Bean
-    Queue issueTokenQueue() {
-        return QueueBuilder.durable(messageProperties.queue()).build();
+    Queue matchQueue(@Value("${gym.crm.messaging.queues.match}") String queue) {
+        return QueueBuilder.durable(queue).build();
     }
 
     @Bean
-    Binding issueTokenBinding(TopicExchange requestsExchange) {
-        return BindingBuilder.bind(issueTokenQueue()).to(requestsExchange).with(messageProperties.routingKey());
+    Queue changeQueue(@Value("${gym.crm.messaging.queues.change}") String queue) {
+        return QueueBuilder.durable(queue).build();
+    }
+
+    @Bean
+    Binding matchBinding(Queue matchQueue, TopicExchange requestsExchange, @Value("${gym.crm.messaging.routing-keys.user-match}") String routingKey) {
+        return BindingBuilder.bind(matchQueue).to(requestsExchange).with(routingKey);
+    }
+
+    @Bean
+    Binding passwordbinding(Queue changeQueue, TopicExchange requestsExchange, @Value("${gym.crm.messaging.routing-keys.user-change}") String routingKey) {
+        return BindingBuilder.bind(changeQueue).to(requestsExchange).with(routingKey);
     }
 }

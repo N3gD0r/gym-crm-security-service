@@ -21,8 +21,10 @@ public class TokenBlacklistRepository implements TokenBlacklistPort {
 
     @Override
     public Instant get(String jti) {
-        TokenData tokenData = repository.findById(jti)
-                .orElseThrow();
+        TokenData tokenData = repository.findById(jti).orElse(null);
+        if (tokenData == null) {
+            return null;
+        }
         return tokenData.getExpiresAt();
     }
 

@@ -27,7 +27,7 @@ public class UserService implements MatchUserUseCase, ChangePasswordUseCase, Log
     @Override
     public AuthenticatedUser match(LoginRequest request) {
         var response = lookup.match(request);
-        if (!response.authenticated()) {
+        if (response == null || !response.authenticated()) {
             throw new AuthenticationFailedException();
         }
         events.loggedIn(response.username(), response.role());

@@ -1,13 +1,12 @@
 package org.n3gd0r.crm.crmsecurity.application.domain;
 
 import lombok.RequiredArgsConstructor;
+import org.n3gd0r.crm.crmcontracts.infrastructure.config.JwtProperties;
 import org.n3gd0r.crm.crmsecurity.application.ports.out.TokenBlacklistPort;
-import org.n3gd0r.crm.crmsecurity.infrastructure.config.JwtProperties;
 import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.util.List;
 
 @Component
 @RequiredArgsConstructor

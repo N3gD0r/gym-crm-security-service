@@ -8,6 +8,7 @@ import org.n3gd0r.crm.crmsecurity.application.domain.model.PasswordChanged;
 import org.n3gd0r.crm.crmsecurity.application.ports.out.UserEventsPort;
 import org.slf4j.MDC;
 import org.springframework.amqp.AmqpException;
+import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
@@ -19,7 +20,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class RabbitUserEventPublisher implements UserEventsPort {
     private final RabbitTemplate rabbitTemplate;
-    private final MessageProperties messageProperties;
+    private final TopicExchange eventsExchange;
 
     @Override
     public void loggedIn(String username, String role) {
@@ -39,7 +40,7 @@ public class RabbitUserEventPublisher implements UserEventsPort {
     private void publish(String eventType, Object payload) {
         var envelope = new EventEnvelope(UUID.randomUUID().toString(), eventType, "gym-crm-security", MDC.get("transactionId"), Instant.now(), payload);
         try {
-            rabbitTemplate.convertAndSend(messageProperties.events(), eventType, envelope);
+            rabbitTemplate.convertAndSend(eventsExchange.getName(), eventType, envelope);
         } catch (AmqpException e) {
             log.error("Failed to publish event {}: {}", eventType, e.getMessage());
         }

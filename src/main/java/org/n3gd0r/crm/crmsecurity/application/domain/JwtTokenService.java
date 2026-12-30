@@ -1,8 +1,8 @@
 package org.n3gd0r.crm.crmsecurity.application.domain;
 
 import lombok.RequiredArgsConstructor;
+import org.n3gd0r.crm.crmcontracts.infrastructure.config.JwtProperties;
 import org.n3gd0r.crm.crmsecurity.application.domain.model.AuthenticatedUser;
-import org.n3gd0r.crm.crmsecurity.infrastructure.config.JwtProperties;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Component;

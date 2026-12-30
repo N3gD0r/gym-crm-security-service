@@ -1,8 +1,11 @@
 package org.n3gd0r.crm.crmsecurity.adapters.in.web.controllers;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
+import io.swagger.v3.oas.annotations.security.SecuritySchemes;
 import jakarta.validation.Valid;
-import jakarta.ws.rs.ForbiddenException;
 import lombok.RequiredArgsConstructor;
+import org.n3gd0r.crm.crmcontracts.infrastructure.config.JwtProperties;
 import org.n3gd0r.crm.crmsecurity.adapters.in.web.request.TokenValidationRequest;
 import org.n3gd0r.crm.crmsecurity.adapters.in.web.response.AuthenticatedResponse;
 import org.n3gd0r.crm.crmsecurity.adapters.in.web.response.TokenValidationResponse;
@@ -13,7 +16,6 @@ import org.n3gd0r.crm.crmsecurity.application.ports.in.usecase.ChangePasswordUse
 import org.n3gd0r.crm.crmsecurity.application.ports.in.usecase.LogoutUseCase;
 import org.n3gd0r.crm.crmsecurity.application.ports.in.usecase.MatchUserUseCase;
 import org.n3gd0r.crm.crmsecurity.application.ports.in.usecase.TokenValidationUseCase;
-import org.n3gd0r.crm.crmsecurity.infrastructure.config.JwtProperties;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -44,18 +46,20 @@ public class AuthenticationController {
         return ResponseEntity.ok(new AuthenticatedResponse(jwt.getTokenValue(), "Bearer", expiresIn));
     }
 
+    @SecurityRequirement(name = "bearerAuth")
     @PostMapping("/logout")
     public ResponseEntity<?> logout(@AuthenticationPrincipal JwtAuthenticationToken principal) {
         var token = principal.getToken();
-        String role = token.hasClaim(jwtProperties.role()) ? String.valueOf(token.getClaim(jwtProperties.role())) : null;
+        String role = token.getClaim(jwtProperties.role());
         logoutUseCase.logout(token.getId(), token.getSubject(), role, token.getExpiresAt());
         return ResponseEntity.noContent().build();
     }
 
+    @SecurityRequirement(name = "bearerAuth")
     @PostMapping("/password")
     public ResponseEntity<?> changeLogin(@AuthenticationPrincipal JwtAuthenticationToken principal, @RequestBody @Valid ChangePasswordCommand request) {
         if (principal == null || !principal.getName().equals(request.username())) {
-            throw new ForbiddenException("Can only change own password");
+            return ResponseEntity.status(403).build();
         }
         changePasswordUseCase.changePassword(request);
         return ResponseEntity.noContent().build();
